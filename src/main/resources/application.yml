@@ -1,0 +1,61 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: fund-worker
+  config:
+    import: optional:file:../fund-infra/.env[.properties]
+
+  datasource:
+    url: jdbc:postgresql://localhost:5433/${DB_NAME:fund_advisor}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+
+  # fund-worker owns the schema.
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+  data:
+    redis:
+      host: localhost
+      port: 6380
+
+  kafka:
+    bootstrap-servers: localhost:9094
+    consumer:
+      group-id: fund-worker-group
+      auto-offset-reset: earliest
+
+  ai:
+    # Gemini writes the prose. It never produces a number.
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY}
+        chat:
+          options:
+            model: gemini-2.5-flash
+    # Embeddings run locally, in-process, via ONNX: free, no API key, no network,
+    # no separate process. Ingest makes ~1,000 embedding calls per document, so
+    # sending those to a quota'd API would spend the quota on the dumbest step.
+    vectorstore:
+      pgvector:
+        initialize-schema: false   # the schema is Flyway's job, not the library's
+
+app:
+  data:
+    amfi-catalogue-url: https://www.amfiindia.com/spages/NAVAll.txt
+    mfapi-base-url: https://api.mfapi.in
+    user-agent: FundAdvisor/1.0 (personal project; jeevanjajekar@gmail.com)
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
