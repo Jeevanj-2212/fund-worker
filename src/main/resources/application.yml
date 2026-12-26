@@ -8,7 +8,7 @@ spring:
     import: optional:file:../fund-infra/.env[.properties]
 
   datasource:
-    url: jdbc:postgresql://localhost:5433/${DB_NAME:fund_advisor}
+    url: jdbc:postgresql://localhost:5432/${DB_NAME:fund_advisor}
     username: ${DB_USER:postgres}
     password: ${DB_PASSWORD:postgres}
 
@@ -25,10 +25,10 @@ spring:
   data:
     redis:
       host: localhost
-      port: 6380
+      port: 6379
 
   kafka:
-    bootstrap-servers: localhost:9094
+    bootstrap-servers: localhost:9092
     consumer:
       group-id: fund-worker-group
       auto-offset-reset: earliest
