@@ -1,16 +1,15 @@
 package com.fundadvisor.fund_worker.nav;
 
-import com.fasterxml.jackson.databind.PropertyNamingStrategies;
-import com.fasterxml.jackson.databind.annotation.JsonNaming;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 
-@JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
 public record SchemeMeta(
-        Integer schemeCode,
-        String schemeName,
-        String fundHouse,
-        String schemeType,
-        String schemeCategory,
-        String isinGrowth,
-        String isinDivReinvestment
+
+        @JsonProperty("scheme_code")            Integer schemeCode,
+        @JsonProperty("scheme_name")            String  schemeName,
+        @JsonProperty("fund_house")             String  fundHouse,
+        @JsonProperty("scheme_type")            String  schemeType,
+        @JsonProperty("scheme_category")        String  schemeCategory,
+        @JsonProperty("isin_growth")            String  isinGrowth,
+        @JsonProperty("isin_div_reinvestment")  String  isinDivReinvestment   // frequently null
 ) {}
