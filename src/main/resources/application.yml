@@ -49,6 +49,138 @@ spring:
         initialize-schema: false   # the schema is Flyway's job, not the library's
 
 app:
+  # ───────────────────────────────────────────────────────────────────────────
+  # The RAG corpus. THE ONE LEGITIMATE USE OF A CONFIG LIST IN THIS PROJECT.
+  #
+  # Every one of the 14,573 schemes is loaded from AMFI automatically, because a
+  # hand-maintained fund list would mean most users' actual fund is absent. SIDs
+  # are the exception: AMFI's /spages/{N}.pdf repository serves them all over plain
+  # HTTP, but THE NUMBER DOES NOT SAY WHICH SCHEME IT IS, and the listing pages
+  # that would map them are JavaScript-driven. There is no endpoint to enumerate.
+  # The choice was crawling thousands of URLs blindly or curating by hand.
+  #
+  # Curated 2027-01-01 from the 13500+ band. NOT from 7086-9990, which is an
+  # archive of matured 2012-2014 closed-ended FMPs that still return HTTP 200 and
+  # perfectly valid, completely useless SIDs -- see docs/DATA_SOURCES.md.
+  #
+  # EVERY schemeCode below was verified to exist in the `schemes` table. That check
+  # is what makes this list trustworthy: a dead fund passes fetch, passes
+  # extraction, indexes cleanly, and then never matches anyone's holdings.
+  #
+  # TWO COVERAGE TIERS, which the API must state rather than hide:
+  #   - ANY catalogue fund       -> metrics, peer ranking, Direct-vs-Regular
+  #   - only the funds below     -> plus cited SID findings
+  # ───────────────────────────────────────────────────────────────────────────
+  corpus:
+    documents:
+      # Applies to every fund in India, so no scheme codes.
+      - id: sebi-mf-regulations-1996
+        type: REGULATION
+        title: SEBI (Mutual Funds) Regulations, 1996
+        url: https://www.sebi.gov.in/acts/MutualFunds.pdf
+        scheme-codes: []
+
+      # The headline fund: Direct 12.51% vs Regular 11.66% over 5 years.
+      - id: sid-parag-parikh-flexi-cap
+        type: SID
+        title: Parag Parikh Flexi Cap Fund
+        url: https://portal.amfiindia.com/spages/7086.pdf
+        scheme-codes: [122639, 122640, 153964, 153965]
+
+      - id: sid-mirae-asset-flexi-cap
+        type: SID
+        title: Mirae Asset Flexi Cap Fund
+        url: https://portal.amfiindia.com/spages/13555.pdf
+        scheme-codes: [151412, 151413, 151414, 151415]
+
+      - id: sid-axis-business-cycles
+        type: SID
+        title: Axis Business Cycles Fund
+        url: https://portal.amfiindia.com/spages/13542.pdf
+        scheme-codes: [151366, 151367, 151368, 151369]
+
+      # AMFI names this "Kotak Banking and Financial Services Fund"; the SID cover
+      # page says "&". Found only because every code here is checked against the
+      # catalogue -- an ILIKE on the SID's own title returns nothing.
+      - id: sid-kotak-banking-financial-services
+        type: SID
+        title: Kotak Banking and Financial Services Fund
+        url: https://portal.amfiindia.com/spages/13548.pdf
+        scheme-codes: [151381, 151382, 151383, 151384]
+
+      - id: sid-uti-long-term
+        type: SID
+        title: UTI Long Term Fund
+        url: https://portal.amfiindia.com/spages/13584.pdf
+        scheme-codes: [151523, 151524, 151525, 151526, 151527,
+                       151528, 151529, 151530, 151531, 151532]
+
+      - id: sid-uti-nifty50-equal-weight-index
+        type: SID
+        title: UTI Nifty50 Equal Weight Index Fund
+        url: https://portal.amfiindia.com/spages/13652.pdf
+        scheme-codes: [151761, 151762]
+
+      - id: sid-quant-healthcare
+        type: SID
+        title: quant Healthcare Fund
+        url: https://portal.amfiindia.com/spages/13674.pdf
+        scheme-codes: [151853, 151854, 151855, 151856]
+
+      - id: sid-parag-parikh-arbitrage
+        type: SID
+        title: Parag Parikh Arbitrage Fund
+        url: https://portal.amfiindia.com/spages/13784.pdf
+        scheme-codes: [152109, 152110]
+
+      - id: sid-axis-india-manufacturing
+        type: SID
+        title: Axis India Manufacturing Fund
+        url: https://portal.amfiindia.com/spages/13806.pdf
+        scheme-codes: [152202, 152203, 152204, 152205]
+
+      - id: sid-old-bridge-focused
+        type: SID
+        title: Old Bridge Focused Fund
+        url: https://portal.amfiindia.com/spages/13850.pdf
+        scheme-codes: [152358, 152359, 152361, 152363]
+
+      - id: sid-mahindra-manulife-multi-asset
+        type: SID
+        title: Mahindra Manulife Multi Asset Allocation Fund
+        url: https://portal.amfiindia.com/spages/13872.pdf
+        scheme-codes: [152441, 152443, 152444, 152445]
+
+      - id: sid-absl-quant
+        type: SID
+        title: Aditya Birla Sun Life Quant Fund
+        url: https://portal.amfiindia.com/spages/13938.pdf
+        scheme-codes: [152684, 152685, 152686, 152687]
+
+      - id: sid-pgim-india-multi-cap
+        type: SID
+        title: PGIM India Multi Cap Fund
+        url: https://portal.amfiindia.com/spages/13982.pdf
+        scheme-codes: [152815, 152816, 152817, 152818]
+
+      - id: sid-whiteoak-esg
+        type: SID
+        title: WhiteOak Capital ESG Best-In-Class Strategy Fund
+        url: https://portal.amfiindia.com/spages/14026.pdf
+        scheme-codes: [152962, 152963]
+
+      - id: sid-canara-robeco-multi-asset
+        type: SID
+        title: Canara Robeco Multi Asset Allocation Fund
+        url: https://portal.amfiindia.com/spages/14180.pdf
+        scheme-codes: [153465, 153466, 153467, 153468]
+
+      - id: sid-kotak-active-momentum
+        type: SID
+        title: Kotak Active Momentum Fund
+        url: https://portal.amfiindia.com/spages/14268.pdf
+        scheme-codes: [153753, 153754, 153755, 153756]
+
   data:
     amfi-catalogue-url: https://www.amfiindia.com/spages/NAVAll.txt
     mfapi-base-url: https://api.mfapi.in
